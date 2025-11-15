@@ -1,5 +1,11 @@
 import { matrixClient } from "./client";
-import { addMessageAtom, updateRoomAtom, setTypingAtom, connectionStatusAtom, syncStatusAtom } from "@/lib/store/atoms";
+import {
+  addMessageAtom,
+  updateRoomAtom,
+  setTypingAtom,
+  connectionStatusAtom,
+  syncStatusAtom,
+} from "@/lib/store/atoms";
 import { MessageSchema, RoomSchema } from "@/schemas";
 import { getDefaultStore } from "jotai";
 
@@ -22,7 +28,12 @@ export class MatrixSyncManager {
     this.isInitialized = true;
   }
 
-  private handleSync({ state }: { state: string; prevState?: unknown; data?: unknown }) {
+  private handleSync(args: unknown) {
+    const { state } = args as {
+      state: string;
+      prevState?: unknown;
+      data?: unknown;
+    };
     console.log("Sync state changed:", state);
 
     switch (state) {
@@ -40,15 +51,12 @@ export class MatrixSyncManager {
     }
   }
 
-  private handleTimeline({
-    event,
-    room,
-    toStartOfTimeline,
-  }: {
-    event: unknown;
-    room: unknown;
-    toStartOfTimeline: boolean;
-  }) {
+  private handleTimeline(args: unknown) {
+    const { event, room, toStartOfTimeline } = args as {
+      event: unknown;
+      room: unknown;
+      toStartOfTimeline: boolean;
+    };
     if (toStartOfTimeline) return; // Don't process paginated events
 
     try {
@@ -76,12 +84,13 @@ export class MatrixSyncManager {
     }
   }
 
-  private handleReceipt(_: { event: unknown; room: unknown }) {
+  private handleReceipt(args: unknown) {
     // TODO: Handle read receipts
     console.log("Read receipt received");
   }
 
-  private handleTyping({ member }: { event?: unknown; member: any }) {
+  private handleTyping(args: unknown) {
+    const { member } = args as { event?: unknown; member: any };
     const roomId = member.roomId;
 
     // Get current typing users for room
@@ -94,11 +103,17 @@ export class MatrixSyncManager {
     store.set(setTypingAtom, { roomId, userIds: typingUserIds });
   }
 
-  private handleMembership({ room }: { room: unknown; membership?: unknown; prevMembership?: unknown }) {
+  private handleMembership(args: unknown) {
+    const { room } = args as {
+      room: unknown;
+      membership?: unknown;
+      prevMembership?: unknown;
+    };
     this.updateRoomFromMatrix(room);
   }
 
-  private handleError({ type, error }: { type: string; error: unknown }) {
+  private handleError(args: unknown) {
+    const { type, error } = args as { type: string; error: unknown };
     console.error(`Matrix ${type} error:`, error);
     store.set(connectionStatusAtom, "error");
   }
@@ -106,14 +121,14 @@ export class MatrixSyncManager {
   private loadInitialData() {
     const rooms = matrixClient.getRooms();
 
-    rooms.forEach((room) => {
+    rooms.forEach((room: any) => {
       this.updateRoomFromMatrix(room);
 
       // Load recent messages
       const timeline = room.getLiveTimeline();
       const events = timeline.getEvents();
 
-      events.forEach((event) => {
+      events.forEach((event: any) => {
         if (event.getType() === "m.room.message") {
           this.handleTimeline({ event, room, toStartOfTimeline: false });
         }
@@ -121,12 +136,14 @@ export class MatrixSyncManager {
     });
   }
 
-  private updateRoomFromMatrix(matrixRoom) {
+  private updateRoomFromMatrix(matrixRoom: any) {
     try {
       const room = RoomSchema.parse({
         id: matrixRoom.roomId,
         name: matrixRoom.name,
-        topic: matrixRoom.currentState.getStateEvents("m.room.topic", "")?.getContent()?.topic,
+        topic: matrixRoom.currentState
+          .getStateEvents("m.room.topic", "")
+          ?.getContent()?.topic,
         avatarUrl: matrixRoom.getAvatarUrl("", 32, 32, "crop"),
         isDirect: matrixRoom.guessDMInviter() !== null,
         isEncrypted: matrixRoom.hasEncryptionStateEvent(),
@@ -142,18 +159,18 @@ export class MatrixSyncManager {
     }
   }
 
-  private updateRoomLastMessage(room, message) {
+  private updateRoomLastMessage(room: any, message: any) {
     const currentRoom = store.get(updateRoomAtom);
     // Update room with last message info
     // This will be implemented when we add derived state
   }
 
-  private extractReactions(event) {
+  private extractReactions(event: any) {
     // TODO: Extract reactions from event annotations
     return [];
   }
 
-  private extractReplyTo(event) {
+  private extractReplyTo(event: any) {
     const relatesTo = event.getContent()["m.relates_to"];
     if (relatesTo && relatesTo["m.in_reply_to"]) {
       return relatesTo["m.in_reply_to"].event_id;
@@ -161,7 +178,7 @@ export class MatrixSyncManager {
     return undefined;
   }
 
-  private extractThreadId(event) {
+  private extractThreadId(event: any) {
     const relatesTo = event.getContent()["m.relates_to"];
     if (relatesTo && relatesTo.rel_type === "m.thread") {
       return relatesTo.event_id;

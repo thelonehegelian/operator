@@ -5,7 +5,13 @@ import { authAtom } from "@/lib/store/atoms";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { ChatLayout } from "@/components/chat/ChatLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 
@@ -19,7 +25,9 @@ export default function Home() {
           {/* Header with plugins link */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold mb-2">Operator</h1>
-            <p className="text-muted-foreground mb-4">Matrix Frontend Framework</p>
+            <p className="text-muted-foreground mb-4">
+              Matrix Frontend Framework
+            </p>
             <div className="flex items-center justify-center gap-2 mb-4">
               <Badge variant="outline">Phase 1 Complete</Badge>
               <Badge variant="default">Phase 2 Active</Badge>
@@ -41,21 +49,15 @@ export default function Home() {
             <CardContent className="text-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span>✅ Core Chat Interface</span>
-                <Badge variant="secondary" size="sm">
-                  Phase 1
-                </Badge>
+                <Badge variant="secondary">Phase 1</Badge>
               </div>
               <div className="flex items-center justify-between">
                 <span>🔄 Make.com Plugin System</span>
-                <Badge variant="default" size="sm">
-                  Phase 2
-                </Badge>
+                <Badge variant="default">Phase 2</Badge>
               </div>
               <div className="flex items-center justify-between">
                 <span>⏳ Bridge Integration</span>
-                <Badge variant="outline" size="sm">
-                  Phase 3
-                </Badge>
+                <Badge variant="outline">Phase 3</Badge>
               </div>
             </CardContent>
           </Card>
